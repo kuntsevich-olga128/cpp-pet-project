@@ -13,7 +13,7 @@ namespace chrono {
         Time time();
     }
     
-    enum class WeekDay : uint8 {Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday};
+    enum class WeekDay : std::uint8_t {Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday};
 
     class Date {
        public:
@@ -31,6 +31,20 @@ namespace chrono {
         int day_;
         int month_;
         int year_;
+    };
+
+    class Time {
+       public:
+        Time();
+        Time(int hour);
+        Time(int hour, int minute);
+
+        int getHour();
+        int getTime();
+       
+       private:
+        int hour_;
+        int minute_;
     };
 };
 
