@@ -1,6 +1,7 @@
 #ifndef DATETIMEHPP
 #define DATETIMEHPP
 
+#include <compare>
 #include <cstdint>
 #include <ctime>
 
@@ -9,8 +10,8 @@ namespace chrono {
     class Time;
 
     namespace local {
-        Date date();
-        Time time();
+        [[nodiscard]] Date date();
+        [[nodiscard]] Time time();
     }
     
     enum class WeekDay : std::uint8_t {Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday};
@@ -22,15 +23,18 @@ namespace chrono {
         Date(int day, int month);
         Date(int day, int month, int year);
 
-        int getDay();
-        int getMonth();
-        int getYear();
-        WeekDay getWeekDay();
+        [[nodiscard]] int getDay() const;
+        [[nodiscard]] int getMonth() const;
+        [[nodiscard]] int getYear() const;
+        WeekDay getWeekDay() const;
 
+        friend int dateDifference(const Date& a, const Date& b);
+        friend std::strong_ordering operator <=>(const Date& a, const Date& b);
        private:
         int day_;
         int month_;
         int year_;
+        bool checkInvariant(int day, int month, int year);
     };
 
     class Time {

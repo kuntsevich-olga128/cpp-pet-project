@@ -1,8 +1,12 @@
 #ifndef DATETIMECPP
 #define DATETIMECPP
 
+#include <algorithm>
+#include <cmath>
+#include <compare>
 #include <cstdint>
 #include <ctime>
+#include <stdexcept>
 #include "core/DateTime.hpp"
 
 namespace chrono {
@@ -19,7 +23,7 @@ namespace chrono {
             Date result_date(day, month, year);
             return result_date;
         }
-
+/*
         Time time() {
             std::time_t now = std::time(nullptr);
             std::tm* localTime = std::localtime(&now);
@@ -29,10 +33,42 @@ namespace chrono {
 
             Time result_time(hour, minute);
             return result_time;
-        }
+        } */ // uncomment when time is defined
 
     }; // namespace local
     
+    std::strong_ordering operator <=>(const Date& a, const Date& b) {
+        auto cmp_year = a.year_ <=> b.year_;
+        auto cmp_month = a.month_ <=> b.month_;
+        auto cmp_day = a.day_ <=> b.day_;
+        if (cmp_year == 0) {
+            if (cmp_month == 0) {
+                return cmp_day;
+            }
+            return cmp_month;
+        }
+        return cmp_year;
+    }
+
+    int dateDifference(const Date& a, const Date& b) {
+        int years_a = a.year_ - 1900;
+        int months_a = a.month_ - 1;
+        int days_a = a.day_;
+        int repr_a = years_a * 365 + years_a / 4 - years_a / 100 + years_a / 400;
+        repr_a += months_a * 30 + (months_a > 1 ? -2 : 0) + (months_a / 2 + 1);
+        repr_a += days_a;
+
+        int years_b = b.year_ - 1900;
+        int months_b = b.month_ - 1;
+        int days_b = b.day_;
+        int repr_b = years_b * 365 + years_b / 4 - years_b / 100 + years_b / 400;
+        repr_b += months_b * 30 + (months_b > 1 ? -2 : 0) + (months_b / 2 + 1);
+        repr_b += days_b;
+
+        return repr_b - repr_a;
+    }
+
+
     // class Date implementation 
         Date::Date() {
             Date local_date = local::date();
@@ -60,16 +96,44 @@ namespace chrono {
 
         // need to add default move and copy constructors
 
-        int Date::getDay() {
+        [[nodiscard]] int Date::getDay() const {
             return day_;
         }
-        int Date::getMonth() {
+        [[nodiscard]] int Date::getMonth() const {
             return month_;
         }
-        int Date::getYear() {
+        [[nodiscard]] int Date::getYear() const {
             return year_;
         }
-        WeekDay Date::getWeekDay() {return WeekDay::Monday;}; // MISSING IMPLEMENTATION
+        [[nodiscard]] WeekDay Date::getWeekDay() const {
+            Date local_date=local::date();
+            int dif = std::abs(dateDifference(local_date, *this));
+
+            std::time_t now = std::time(nullptr);
+            std::tm* local_time = std::localtime(&now);
+
+            int week_day = (local_time->tm_wday + dif) % 7;
+
+            switch (week_day)
+            {
+                case 0:
+                    return WeekDay::Sunday;
+                case 1:
+                    return WeekDay::Monday;
+                case 2:
+                    return WeekDay::Tuesday;
+                case 3:
+                    return WeekDay::Wednesday;
+                case 4:
+                    return WeekDay::Thursday;
+                case 5:
+                    return WeekDay::Friday;
+                case 6:
+                    return WeekDay::Saturday;
+                default:
+                    throw std::runtime_error("Invalid switch statement in Date::getWeekDay");
+            }
+        } // MISSING IMPLEMENTATION
 
     // class Time implementation
     /*
