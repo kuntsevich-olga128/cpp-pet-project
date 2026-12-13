@@ -23,7 +23,7 @@ namespace chrono {
             Date result_date(day, month, year);
             return result_date;
         }
-/*
+
         Time time() {
             std::time_t now = std::time(nullptr);
             std::tm* localTime = std::localtime(&now);
@@ -33,7 +33,7 @@ namespace chrono {
 
             Time result_time(hour, minute);
             return result_time;
-        } */ // uncomment when time is defined
+        }
 
     }; // namespace local
     
@@ -70,6 +70,8 @@ namespace chrono {
 
 
     // class Date implementation 
+
+    // NEED TO KEEP INVARIANT!!!
         Date::Date() {
             Date local_date = local::date();
             day_ = local_date.getDay();
@@ -133,19 +135,31 @@ namespace chrono {
                 default:
                     throw std::runtime_error("Invalid switch statement in Date::getWeekDay");
             }
-        } // MISSING IMPLEMENTATION
+        }
 
     // class Time implementation
-    /*
-        // NOT IMPLEMENTED YET!!!
 
-        Time();
-        Time(int hour);
-        Time(int hour, int minute);
+    // NEED TO KEEP INVARIANT!!!
+        Time::Time() {
+            Time local_time = local::time();
+            hour_ = local_time.getHour();
+            minute_ = local_time.getMinute();
+        }
+        Time::Time(int hour) {
+            hour_ = hour;
+            minute_ = 0;
+        }
+        Time::Time(int hour, int minute) {
+            hour_ = hour;
+            minute_ = minute;
+        }
 
-        int getHour();
-        int getTime();
-    */
+        [[nodiscard]] int Time::getHour() const {
+            return hour_; 
+        }
+        [[nodiscard]] int Time::getMinute() const {
+            return minute_;
+        }
 }; // namespace chrono
 
 #endif

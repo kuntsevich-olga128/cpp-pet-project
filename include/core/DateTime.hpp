@@ -43,8 +43,8 @@ namespace chrono {
         Time(int hour);
         Time(int hour, int minute);
 
-        int getHour();
-        int getTime();
+        int getHour() const;
+        int getMinute() const;
        
        private:
         int hour_;
