@@ -1,0 +1,34 @@
+#ifndef CALENDAR_MODELS_ITEM_HPP
+#define CALENDAR_MODELS_ITEM_HPP
+
+#include <string>
+#include <vector>
+#include "core/DateTime.hpp"
+
+class Item {
+protected:
+    std::string name_;
+    chrono::Date date_;
+    std::string description_;
+    std::vector<std::string> notifications_;
+
+public:
+    Item(const std::string& name, const chrono::Date& date, const std::string& desc = "");
+    virtual ~Item() = default;
+
+    std::string getName() const;
+    void setName(const std::string& name);
+
+    chrono::Date getDate() const;
+    void setDate(const chrono::Date& date);
+
+    std::string getDescription() const;
+    void setDescription(const std::string& desc);
+
+    void addNotification(const std::string& notif);
+    const std::vector<std::string>& getNotifications() const;
+
+    virtual void printInfo() const = 0;
+};
+
+#endif // CALENDAR_MODELS_ITEM_HPP
