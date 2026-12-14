@@ -1,5 +1,5 @@
-#ifndef DATETIMEHPP
-#define DATETIMEHPP
+#ifndef CALENDAR_CORE_DATETIME_HPP
+#define CALENDAR_CORE_DATETIME_HPP
 
 #include <compare>
 #include <cstdint>
