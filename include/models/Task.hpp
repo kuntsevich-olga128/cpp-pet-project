@@ -1,0 +1,27 @@
+#ifndef CALENDAR_MODELS_TASK_HPP
+#define CALENDAR_MODELS_TASK_HPP
+
+#include "models/Item.hpp"
+#include <set>
+#include <string>
+
+class Task : public Item {
+private:
+    bool isUrgent_ = false;
+    bool isCompleted_ = false;
+    std::set<std::string> customTags_;
+
+public:
+    Task(const std::string& name, const chrono::Date& deadline, const std::string& desc = "");
+
+    void setUrgent(bool urgent);
+    bool isUrgent() const;
+
+    void setCompleted(bool completed);
+    bool isCompleted() const;
+
+    void addTag(const std::string& tag);
+    void printInfo() const override;
+};
+
+#endif // CALENDAR_MODELS_TASK_HPP
