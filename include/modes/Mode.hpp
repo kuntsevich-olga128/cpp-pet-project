@@ -1,0 +1,24 @@
+#ifndef CALENDAR_MODES_MODE_HPP
+#define CALENDAR_MODES_MODE_HPP
+
+#include <vector>
+#include "models/Note.hpp"
+#include "models/Task.hpp"
+#include "core/ActionLogger.hpp"
+
+struct AppContext {
+    std::vector<Note> notes;
+    std::vector<Task> tasks;
+    ActionLogger logger;
+};
+
+class Mode {
+protected:
+    AppContext& context_;
+public:
+    explicit Mode(AppContext& ctx);
+    virtual ~Mode() = default;
+    virtual void run() = 0;
+};
+
+#endif // CALENDAR_MODES_MODE_HPP
