@@ -26,15 +26,18 @@ namespace chrono {
         [[nodiscard]] int getDay() const;
         [[nodiscard]] int getMonth() const;
         [[nodiscard]] int getYear() const;
+        [[nodiscard]] std::string toString() const;
         WeekDay getWeekDay() const;
 
         friend int dateDifference(const Date& a, const Date& b);
         friend std::strong_ordering operator <=>(const Date& a, const Date& b);
+        friend bool operator==(const Date& a, const Date& b);
        private:
         int day_;
         int month_;
         int year_;
         bool checkInvariant(int day, int month, int year);
+
     };
 
     class Time {
@@ -45,6 +48,8 @@ namespace chrono {
 
         int getHour() const;
         int getMinute() const;
+
+        [[nodiscard]] std::string toString() const;
        
        private:
         int hour_;

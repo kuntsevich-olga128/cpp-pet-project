@@ -1,6 +1,3 @@
-#ifndef DATETIMECPP
-#define DATETIMECPP
-
 #include <algorithm>
 #include <cmath>
 #include <compare>
@@ -97,7 +94,7 @@ namespace chrono {
         }
 
         // need to add default move and copy constructors
-
+        
         [[nodiscard]] int Date::getDay() const {
             return day_;
         }
@@ -136,7 +133,15 @@ namespace chrono {
                     throw std::runtime_error("Invalid switch statement in Date::getWeekDay");
             }
         }
-
+        
+        bool operator==(const Date& a, const Date& b) {
+        return (a <=> b) == 0;
+    }
+        std::string Date::toString() const {
+            std::string d = (day_ < 10 ? "0" : "") + std::to_string(day_);
+            std::string m = (month_ < 10 ? "0" : "") + std::to_string(month_);
+            return d + "." + m + "." + std::to_string(year_);
+        }
     // class Time implementation
 
     // NEED TO KEEP INVARIANT!!!
@@ -160,6 +165,13 @@ namespace chrono {
         [[nodiscard]] int Time::getMinute() const {
             return minute_;
         }
-}; // namespace chrono
 
-#endif
+        std::string Time::toString() const {
+            std::string h = (hour_ < 10 ? "0" : "") + std::to_string(hour_);
+            std::string m = (minute_ < 10 ? "0" : "") + std::to_string(minute_);
+            return h + ":" + m;
+        }
+    
+
+
+}; // namespace chrono
