@@ -40,6 +40,8 @@ namespace chrono {
 
     };
 
+    int dateDifference(const Date& a, const Date& b);
+
     class Time {
        public:
         Time();

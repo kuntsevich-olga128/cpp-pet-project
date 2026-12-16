@@ -15,6 +15,7 @@ set(SOURCES
     src/models/Note.cpp
     src/models/Task.cpp
     src/modes/MainMenuMode.cpp
+    src/modes/Mode.cpp
     src/modes/NotesMode.cpp
     src/modes/TasksMode.cpp
     src/modes/CalendarMode.cpp

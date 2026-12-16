@@ -1,7 +1,7 @@
 #include "modes/MainMenuMode.hpp"
-#include "modes/TasksMode.hpp"
-#include "modes/NotesMode.hpp"
-#include "modes/CalendarMode.hpp"
+//#include "modes/TasksMode.hpp"
+//#include "modes/NotesMode.hpp"
+//#include "modes/CalendarMode.hpp"
 #include "core/DateTime.hpp"
 #include <iostream>
 #include <string>
@@ -42,11 +42,11 @@ void MainMenuMode::run() {
             context_.logger.log("Exited application");
             break;
         } else if (choice == "1") {
-            TasksMode(context_).run();
+   //         TasksMode(context_).run();
         } else if (choice == "2") {
-            NotesMode(context_).run();
+     //       NotesMode(context_).run();
         } else if (choice == "3") {
-            CalendarMode(context_).run();
+       //     CalendarMode(context_).run();
         } else if (choice == "4") {
             context_.logger.showHistory();
             std::cout << "Type 'clear' to clear history or press Enter to return: ";
