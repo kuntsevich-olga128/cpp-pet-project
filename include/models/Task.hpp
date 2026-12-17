@@ -12,7 +12,7 @@ private:
     std::set<std::string> customTags_;
 
 public:
-    Task(const std::string& name, const chrono::Date& deadline, const std::string& desc = "");
+    Task(const std::string& name, const chrono::Date& deadlineDate, const chrono::Time& deadlineTime = chrono::Time(23, 59), const std::string& desc = "");
 
     void setUrgent(bool urgent);
     bool isUrgent() const;
@@ -21,6 +21,11 @@ public:
     bool isCompleted() const;
 
     void addTag(const std::string& tag);
+    void removeTag(const std::string& tag);
+    bool hasTag(const std::string& tag) const;
+    void printTags() const;
+    const std::set<std::string>& getCustomTags() const;
+
     void printInfo() const override;
 };
 

@@ -4,6 +4,8 @@
 #include <compare>
 #include <cstdint>
 #include <ctime>
+#include <sstream>
+#include <vector>
 
 namespace chrono {
     class Date;
@@ -40,6 +42,8 @@ namespace chrono {
 
     };
 
+    Date parseDate(const std::string& str);
+
     int dateDifference(const Date& a, const Date& b);
 
     class Time {
@@ -52,11 +56,16 @@ namespace chrono {
         int getMinute() const;
 
         [[nodiscard]] std::string toString() const;
-       
+        friend std::strong_ordering operator<=>(const Time& a, const Time& b);
+        friend bool operator==(const Time& a, const Time& b);
+
        private:
         int hour_;
         int minute_;
     };
+
+    Time parseTime(const std::string& str);
+
 };
 
 #endif

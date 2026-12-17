@@ -5,11 +5,13 @@
 #include "models/Note.hpp"
 #include "models/Task.hpp"
 #include "core/ActionLogger.hpp"
+#include "core/Storage.hpp"
 
 struct AppContext {
     std::vector<Note> notes;
     std::vector<Task> tasks;
     ActionLogger logger;
+    Storage storage;
 };
 
 class Mode {

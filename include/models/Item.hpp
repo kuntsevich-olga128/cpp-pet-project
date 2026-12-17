@@ -9,11 +9,12 @@ class Item {
 protected:
     std::string name_;
     chrono::Date date_;
+    chrono::Time time_;
     std::string description_;
     std::vector<std::string> notifications_;
 
 public:
-    Item(const std::string& name, const chrono::Date& date, const std::string& desc = "");
+    Item(const std::string& name, const chrono::Date& date, const chrono::Time& time = chrono::Time(23, 59), const std::string& desc = "");
     virtual ~Item() = default;
 
     std::string getName() const;
@@ -21,6 +22,9 @@ public:
 
     chrono::Date getDate() const;
     void setDate(const chrono::Date& date);
+
+    chrono::Time getTime() const;
+    void setTime(const chrono::Time& time);
 
     std::string getDescription() const;
     void setDescription(const std::string& desc);

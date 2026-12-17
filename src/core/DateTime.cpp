@@ -137,11 +137,37 @@ namespace chrono {
         bool operator==(const Date& a, const Date& b) {
         return (a <=> b) == 0;
     }
-        std::string Date::toString() const {
+    
+    std::string Date::toString() const {
             std::string d = (day_ < 10 ? "0" : "") + std::to_string(day_);
             std::string m = (month_ < 10 ? "0" : "") + std::to_string(month_);
             return d + "." + m + "." + std::to_string(year_);
         }
+
+    Date parseDate(const std::string& str) {
+        std::vector<int> parts;
+        std::stringstream ss(str);
+        std::string token;
+
+        while (std::getline(ss, token, '.')) {
+            if (!token.empty()) {
+                parts.push_back(std::stoi(token));
+            }
+        }
+
+        if (parts.size() == 1) {
+            return Date(parts[0]);
+        } else if (parts.size() == 2) {
+            return Date(parts[0], parts[1]);
+        } else if (parts.size() == 3) {
+            int y = parts[2];
+            if (y >= 0 && y <= 26) y += 2000;
+            else if (y >= 70 && y <= 99) y += 1900;
+            return Date(parts[0], parts[1], y);
+        }
+        throw std::invalid_argument("Invalid date format: " + str);
+    }
+
     // class Time implementation
 
     // NEED TO KEEP INVARIANT!!!
@@ -171,7 +197,28 @@ namespace chrono {
             std::string m = (minute_ < 10 ? "0" : "") + std::to_string(minute_);
             return h + ":" + m;
         }
-    
 
+        Time parseTime(const std::string& str) {
+            size_t colonPos = str.find(':');
+            if (colonPos == std::string::npos) {
+                throw std::invalid_argument("Invalid time format (expected HH:MM): " + str);
+            }
+            int h = std::stoi(str.substr(0, colonPos));
+            int m = std::stoi(str.substr(colonPos + 1));
+            if (h < 0 || h > 23 || m < 0 || m > 59) {
+                throw std::out_of_range("Time out of range: " + str);
+            }
+            return Time(h, m);
+        }
 
+        std::strong_ordering operator<=>(const Time& a, const Time& b) {
+            if (auto cmp = a.hour_ <=> b.hour_; cmp != 0) {
+                return cmp;
+            }
+            return a.minute_ <=> b.minute_;
+        }
+
+        bool operator==(const Time& a, const Time& b) {
+            return (a <=> b) == 0;
+        }
 }; // namespace chrono

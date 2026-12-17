@@ -1,7 +1,7 @@
 #include "models/Item.hpp"
 
-Item::Item(const std::string& name, const chrono::Date& date, const std::string& desc)
-    : name_(name), date_(date), description_(desc) {}
+Item::Item(const std::string& name, const chrono::Date& date, const chrono::Time& time, const std::string& desc)
+    : name_(name), date_(date), time_(time), description_(desc) {}
 
 std::string Item::getName() const {
     return name_;
@@ -17,6 +17,14 @@ chrono::Date Item::getDate() const {
 
 void Item::setDate(const chrono::Date& date) {
     date_ = date;
+}
+
+chrono::Time Item::getTime() const { 
+    return time_; 
+}
+
+void Item::setTime(const chrono::Time& time) { 
+    time_ = time; 
 }
 
 std::string Item::getDescription() const {

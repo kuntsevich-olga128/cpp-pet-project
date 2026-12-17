@@ -1,4 +1,124 @@
 #include "core/Storage.hpp"
+#include "core/DateTime.hpp"
+#include <fstream>
+#include <sstream>
 
-void Storage::saveAll() {}
-void Storage::loadAll() {}
+namespace {
+    std::string escapeStr(const std::string& s) {
+        std::string res = s;
+        for (char& c : res) {
+            if (c == '|' || c == '\n' || c == '\r') c = ' ';
+        }
+        return res;
+    }
+
+    std::vector<std::string> splitStr(const std::string& s, char delim) {
+        std::vector<std::string> parts;
+        std::stringstream ss(s);
+        std::string item;
+        while (std::getline(ss, item, delim)) {
+            parts.push_back(item);
+        }
+        return parts;
+    }
+}
+
+Storage::Storage(const std::string& tasksPath, const std::string& notesPath)
+    : tasksPath_(tasksPath), notesPath_(notesPath) {}
+
+void Storage::saveTasks(const std::vector<Task>& tasks) const {
+    std::ofstream file(tasksPath_, std::ios::trunc);
+    if (!file.is_open()) return;
+
+    for (const auto& t : tasks) {
+        file << escapeStr(t.getName()) << "|"
+             << t.getDate().toString() << "|"
+             << t.getTime().toString() << "|"
+             << (t.isUrgent() ? "1" : "0") << "|"
+             << (t.isCompleted() ? "1" : "0") << "|"
+             << escapeStr(t.getDescription()) << "|";
+
+        // Уведомления через запятую
+        const auto& notifs = t.getNotifications();
+        for (size_t i = 0; i < notifs.size(); ++i) {
+            file << escapeStr(notifs[i]) << (i + 1 < notifs.size() ? "," : "");
+        }
+        file << "|";
+
+        // Пользовательские теги через запятую
+        const auto& tags = t.getCustomTags();
+        size_t count = 0;
+        for (const auto& tag : tags) {
+            file << escapeStr(tag) << (++count < tags.size() ? "," : "");
+        }
+        file << "\n";
+    }
+}
+
+std::vector<Task> Storage::loadTasks() const {
+    std::vector<Task> tasks;
+    std::ifstream file(tasksPath_);
+    if (!file.is_open()) return tasks;
+
+    std::string line;
+    while (std::getline(file, line)) {
+        if (line.empty()) continue;
+        std::vector<std::string> fields = splitStr(line, '|');
+        if (fields.size() < 6) continue;
+
+        try {
+            std::string name = fields[0];
+            chrono::Date date = chrono::parseDate(fields[1]);
+            chrono::Time time = chrono::parseTime(fields[2]);
+            bool urgent = (fields[3] == "1");
+            bool completed = (fields[4] == "1");
+            std::string desc = fields[5];
+
+            Task t(name, date, time, desc);
+            t.setUrgent(urgent);
+            t.setCompleted(completed);
+
+            if (fields.size() > 6 && !fields[6].empty()) {
+                for (const auto& n : splitStr(fields[6], ',')) {
+                    if (!n.empty()) t.addNotification(n);
+                }
+            }
+            if (fields.size() > 7 && !fields[7].empty()) {
+                for (const auto& tag : splitStr(fields[7], ',')) {
+                    if (!tag.empty()) t.addTag(tag);
+                }
+            }
+            tasks.push_back(t);
+        } catch (...) {
+            // Пропускаем битую строку
+        }
+    }
+    return tasks;
+}
+
+void Storage::saveNotes(const std::vector<Note>& notes) const {
+    std::ofstream file(notesPath_, std::ios::trunc);
+    if (!file.is_open()) return;
+    for (const auto& n : notes) {
+        file << escapeStr(n.getName()) << "|"
+             << n.getDate().toString() << "|"
+             << escapeStr(n.getDescription()) << "\n";
+    }
+}
+
+std::vector<Note> Storage::loadNotes() const {
+    std::vector<Note> notes;
+    std::ifstream file(notesPath_);
+    if (!file.is_open()) return notes;
+    std::string line;
+    while (std::getline(file, line)) {
+        if (line.empty()) continue;
+        std::vector<std::string> fields = splitStr(line, '|');
+        if (fields.size() < 3) continue;
+        try {
+            Note n(fields[0], chrono::parseDate(fields[1]), fields[2]);
+            notes.push_back(n);
+        } catch (...) {}
+    }
+    return notes;
+}
