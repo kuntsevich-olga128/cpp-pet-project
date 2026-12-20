@@ -66,6 +66,9 @@ namespace chrono {
 
     Time parseTime(const std::string& str);
 
+    std::pair<Date, Time> parseDateAndTime(const std::string& str);
+    bool isAfterOrEqual(const Date& d1, const Time& t1, const Date& d2, const Time& t2);
+    bool isStrictlyAfter(const Date& d1, const Time& t1, const Date& d2, const Time& t2);
 };
 
 #endif

@@ -23,9 +23,6 @@ namespace {
     }
 }
 
-Storage::Storage(const std::string& tasksPath, const std::string& notesPath)
-    : tasksPath_(tasksPath), notesPath_(notesPath) {}
-
 void Storage::saveTasks(const std::vector<Task>& tasks) const {
     std::ofstream file(tasksPath_, std::ios::trunc);
     if (!file.is_open()) return;
@@ -41,7 +38,8 @@ void Storage::saveTasks(const std::vector<Task>& tasks) const {
         // Уведомления через запятую
         const auto& notifs = t.getNotifications();
         for (size_t i = 0; i < notifs.size(); ++i) {
-            file << escapeStr(notifs[i]) << (i + 1 < notifs.size() ? "," : "");
+            file << notifs[i].first.toString() << " " << notifs[i].second.toString()
+                 << (i + 1 < notifs.size() ? "," : "");
         }
         file << "|";
 
@@ -80,7 +78,10 @@ std::vector<Task> Storage::loadTasks() const {
 
             if (fields.size() > 6 && !fields[6].empty()) {
                 for (const auto& n : splitStr(fields[6], ',')) {
-                    if (!n.empty()) t.addNotification(n);
+                    if (!n.empty()) {
+                        auto [nd, nt] = chrono::parseDateAndTime(n);
+                        t.addNotification(nd, nt);
+                    }
                 }
             }
             if (fields.size() > 7 && !fields[7].empty()) {
@@ -122,3 +123,27 @@ std::vector<Note> Storage::loadNotes() const {
     }
     return notes;
 }
+
+Storage::Storage(const std::string& tasksPath, const std::string& notesPath, const std::string& lastMenuVisitPath)
+    : tasksPath_(tasksPath), notesPath_(notesPath), lastMenuVisitPath_(lastMenuVisitPath) {}
+
+void Storage::saveLastMenuVisit(const chrono::Date& date, const chrono::Time& time) const {
+    std::ofstream file(lastMenuVisitPath_, std::ios::trunc);
+    if (file.is_open()) {
+        file << date.toString() << " " << time.toString() << "\n";
+    }
+}
+
+std::optional<std::pair<chrono::Date, chrono::Time>> Storage::loadLastMenuVisit() const {
+    std::ifstream file(lastMenuVisitPath_);
+    if (!file.is_open()) return std::nullopt;
+
+    std::string line;
+    if (std::getline(file, line) && !line.empty()) {
+        try {
+            return chrono::parseDateAndTime(line);
+        } catch (...) {}
+    }
+    return std::nullopt;
+}
+

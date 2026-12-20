@@ -97,15 +97,24 @@ void TasksMode::handleAddTask() {
 
     Task newTask(name, deadlineDate, deadlineTime, desc);
 
-    std::cout << "Enter notifications separated by comma (optional): ";
+    std::cout << "Enter notifications (DD.MM.YYYY HH:MM or HH:MM) separated by comma (optional): ";
     std::getline(std::cin, notifLine);
     if (!notifLine.empty()) {
         std::stringstream ss(notifLine);
         std::string item;
         while (std::getline(ss, item, ',')) {
-            if (!normalizeCmd(item).empty()) newTask.addNotification(item);
+            std::string trimmed = normalizeCmd(item);
+            if (!trimmed.empty()) {
+                try {
+                    auto [nd, nt] = chrono::parseDateAndTime(trimmed);
+                    newTask.addNotification(nd, nt);
+                } catch (const std::exception& e) {
+                    std::cout << "Warning: skipped invalid notification '" << trimmed << "' (" << e.what() << ")\n";
+                }
+            }
         }
     }
+
 
     std::cout << "Enter tags separated by space (e.g. urgent work): ";
     std::getline(std::cin, tagsLine);
@@ -199,27 +208,22 @@ void TasksMode::handleRedactTask() {
     }
 
     while (true) {
-        Task& task = context_.tasks[idx];
+        Task& task = context_.tasks[idx];        
         std::cout << "\n--- REDACTING TASK: " << task.getName() << " (" << task.getDate().toString() << " " << task.getTime().toString() << ") ---\n"
                   << "1. Change name\n"
                   << "2. Change description\n"
                   << "3. Change deadline (date & time)\n"
                   << "4. Manage tags\n"
-                  << "5. Delete task\n"
+                  << "5. Redact notifications\n"
+                  << "6. Delete task\n"
                   << "0. Back\n> ";
+
 
         std::string rawCmd;
         std::getline(std::cin, rawCmd);
         std::string cmd = normalizeCmd(rawCmd);
 
         if (cmd == "0" || cmd == "back") {
-            break;
-        } else if (cmd == "5" || cmd == "delete") {
-            std::string deletedName = task.getName();
-            context_.tasks.erase(context_.tasks.begin() + idx);
-            context_.storage.saveTasks(context_.tasks);
-            context_.logger.log("Deleted task: " + deletedName);
-            std::cout << "Task deleted.\n";
             break;
         } else if (cmd == "1" || cmd == "change name") {
             std::cout << "New name: ";
@@ -260,6 +264,15 @@ void TasksMode::handleRedactTask() {
             }
         } else if (cmd == "4" || cmd == "manage tags") {
             handleManageTags(task);
+        } else if (cmd == "5" || cmd == "redact notifications") {
+            handleRedactNotifications(task);
+        } else if (cmd == "6" || cmd == "delete" || cmd == "delete task") {
+            std::string deletedName = task.getName();
+            context_.tasks.erase(context_.tasks.begin() + idx);
+            context_.storage.saveTasks(context_.tasks);
+            context_.logger.log("Deleted task: " + deletedName);
+            std::cout << "Task deleted.\n";
+            break;
         } else {
             std::cout << "Unknown command.\n";
         }
@@ -423,4 +436,83 @@ void TasksMode::handleShowTasks(const std::string& args) {
         }
     }
 }
+}
+
+void TasksMode::handleRedactNotifications(Task& task) {
+    while (true) {
+        std::cout << "\n--- REDACT NOTIFICATIONS (" << task.getName() << ") ---\n"
+                  << "1. Show notifications\n"
+                  << "2. Add notification\n"
+                  << "3. Remove notification\n"
+                  << "4. Clear all notifications\n"
+                  << "0. Back\n> ";
+
+        std::string rawCmd;
+        std::getline(std::cin, rawCmd);
+        std::string cmd = normalizeCmd(rawCmd);
+
+        if (cmd == "0" || cmd == "back") {
+            break;
+        } else if (cmd == "1" || cmd == "show notifications") {
+            const auto& notifs = task.getNotifications();
+            if (notifs.empty()) {
+                std::cout << "No notifications set for this task.\n";
+            } else {
+                std::cout << "Notifications:\n";
+                for (size_t i = 0; i < notifs.size(); ++i) {
+                    std::cout << "  " << i + 1 << ". "
+                              << notifs[i].first.toString() << " "
+                              << notifs[i].second.toString() << "\n";
+                }
+            }
+        } else if (cmd == "2" || cmd == "add notification") {
+            std::cout << "Enter notification (DD.MM.YYYY HH:MM or HH:MM): ";
+            std::string notifStr;
+            std::getline(std::cin, notifStr);
+            notifStr = normalizeCmd(notifStr);
+            if (!notifStr.empty()) {
+                try {
+                    auto [nd, nt] = chrono::parseDateAndTime(notifStr);
+                    task.addNotification(nd, nt);
+                    context_.storage.saveTasks(context_.tasks);
+                    context_.logger.log("Added notification to task: " + task.getName());
+                    std::cout << "Notification added.\n";
+                } catch (const std::exception& e) {
+                    std::cout << "Error: " << e.what() << "\n";
+                }
+            }
+        } else if (cmd == "3" || cmd == "remove notification") {
+            const auto& notifs = task.getNotifications();
+            if (notifs.empty()) {
+                std::cout << "No notifications to remove.\n";
+                continue;
+            }
+            for (size_t i = 0; i < notifs.size(); ++i) {
+                std::cout << "  " << i + 1 << ". "
+                          << notifs[i].first.toString() << " "
+                          << notifs[i].second.toString() << "\n";
+            }
+            std::cout << "Enter number to remove (0 to cancel): ";
+            std::string numStr;
+            std::getline(std::cin, numStr);
+            try {
+                int num = std::stoi(normalizeCmd(numStr));
+                if (num > 0 && static_cast<size_t>(num) <= notifs.size()) {
+                    task.removeNotification(static_cast<size_t>(num - 1));
+                    context_.storage.saveTasks(context_.tasks);
+                    context_.logger.log("Removed notification from task: " + task.getName());
+                    std::cout << "Notification removed.\n";
+                }
+            } catch (...) {
+                std::cout << "Invalid number.\n";
+            }
+        } else if (cmd == "4" || cmd == "clear all" || cmd == "clear all notifications") {
+            task.clearNotifications();
+            context_.storage.saveTasks(context_.tasks);
+            context_.logger.log("Cleared all notifications for task: " + task.getName());
+            std::cout << "All notifications cleared.\n";
+        } else {
+            std::cout << "Unknown command.\n";
+        }
+    }
 }

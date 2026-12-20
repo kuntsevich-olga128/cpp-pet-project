@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include <utility>
 #include "core/DateTime.hpp"
 
 class Item {
@@ -11,7 +12,7 @@ protected:
     chrono::Date date_;
     chrono::Time time_;
     std::string description_;
-    std::vector<std::string> notifications_;
+    std::vector<std::pair<chrono::Date, chrono::Time>> notifications_;
 
 public:
     Item(const std::string& name, const chrono::Date& date, const chrono::Time& time = chrono::Time(23, 59), const std::string& desc = "");
@@ -29,8 +30,10 @@ public:
     std::string getDescription() const;
     void setDescription(const std::string& desc);
 
-    void addNotification(const std::string& notif);
-    const std::vector<std::string>& getNotifications() const;
+    void addNotification(const chrono::Date& date, const chrono::Time& time);
+    void clearNotifications();
+    void removeNotification(size_t index);
+    const std::vector<std::pair<chrono::Date, chrono::Time>>& getNotifications() const;
 
     virtual void printInfo() const = 0;
 };

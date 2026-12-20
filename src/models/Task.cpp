@@ -48,13 +48,16 @@ void Task::printInfo() const {
     }
     std::cout << "   Tags: ";
     printTags();
+    
     if (!notifications_.empty()) {
         std::cout << "   Notify: ";
         for (size_t i = 0; i < notifications_.size(); ++i) {
-            std::cout << notifications_[i] << (i + 1 < notifications_.size() ? ", " : "");
+            std::cout << notifications_[i].first.toString() << " " << notifications_[i].second.toString()
+                      << (i + 1 < notifications_.size() ? ", " : "");
         }
         std::cout << "\n";
     }
+
 }
 
 const std::set<std::string>& Task::getCustomTags() const {

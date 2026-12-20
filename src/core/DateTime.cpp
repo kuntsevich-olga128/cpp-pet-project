@@ -221,4 +221,34 @@ namespace chrono {
         bool operator==(const Time& a, const Time& b) {
             return (a <=> b) == 0;
         }
+
+    std::pair<Date, Time> parseDateAndTime(const std::string& str) {
+        std::stringstream ss(str);
+        std::string part1, part2;
+        ss >> part1 >> part2;
+
+        if (part1.empty()) {
+            throw std::invalid_argument("Empty date/time string");
+        }
+
+        // Если введено только время (например "14:30") — ставим сегодняшнюю дату
+        if (part2.empty() && part1.find(':') != std::string::npos) {
+            return {local::date(), parseTime(part1)};
+        }
+
+        Date d = parseDate(part1);
+        Time t = part2.empty() ? Time(9, 0) : parseTime(part2);
+        return {d, t};
+    }
+
+    bool isStrictlyAfter(const Date& d1, const Time& t1, const Date& d2, const Time& t2) {
+        if (d1 != d2) return d1 > d2;
+        return t1 > t2;
+    }
+
+    bool isAfterOrEqual(const Date& d1, const Time& t1, const Date& d2, const Time& t2) {
+        if (d1 != d2) return d1 > d2;
+        return t1 >= t2;
+    }
+
 }; // namespace chrono

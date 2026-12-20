@@ -11,6 +11,7 @@ private:
     void handleRedactTask();
     void handleManageTags(Task& task);
     void handleShowTasks(const std::string& args);
+    void handleRedactNotifications(Task& task);
     int findTaskIndexByName(const std::string& query) const;
 
 public:
