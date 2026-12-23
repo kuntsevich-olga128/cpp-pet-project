@@ -231,7 +231,6 @@ namespace chrono {
             throw std::invalid_argument("Empty date/time string");
         }
 
-        // Если введено только время (например "14:30") — ставим сегодняшнюю дату
         if (part2.empty() && part1.find(':') != std::string::npos) {
             return {local::date(), parseTime(part1)};
         }
@@ -240,6 +239,89 @@ namespace chrono {
         Time t = part2.empty() ? Time(9, 0) : parseTime(part2);
         return {d, t};
     }
+
+        bool isLeapYear(int year) {
+        return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+    }
+
+    int daysInMonth(int month, int year) {
+        if (month < 1 || month > 12) throw std::invalid_argument("Invalid month: " + std::to_string(month));
+        static const int days[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+        if (month == 2 && isLeapYear(year)) return 29;
+        return days[month - 1];
+    }
+
+    int expandShortYear(int y) {
+        if (y >= 0 && y <= 26) return 2000 + y;
+        if (y >= 70 && y <= 99) return 1900 + y;
+        if (y >= 1900 && y <= 2100) return y;
+        throw std::invalid_argument("Invalid or unsupported year: " + std::to_string(y));
+    }
+
+    Date addDays(const Date& date, int days) {
+        std::tm tm_val = {};
+        tm_val.tm_mday = date.getDay() + days;
+        tm_val.tm_mon = date.getMonth() - 1;
+        tm_val.tm_year = date.getYear() - 1900;
+        std::mktime(&tm_val);
+        return Date(tm_val.tm_mday, tm_val.tm_mon + 1, tm_val.tm_year + 1900);
+    }
+
+    std::pair<Date, Date> getWeekRangeByDate(const Date& date) {
+        WeekDay wd = date.getWeekDay();
+        int offsetToMonday = 0;
+        switch (wd) {
+            case WeekDay::Monday:    offsetToMonday = 0; break;
+            case WeekDay::Tuesday:   offsetToMonday = 1; break;
+            case WeekDay::Wednesday: offsetToMonday = 2; break;
+            case WeekDay::Thursday:  offsetToMonday = 3; break;
+            case WeekDay::Friday:    offsetToMonday = 4; break;
+            case WeekDay::Saturday:  offsetToMonday = 5; break;
+            case WeekDay::Sunday:    offsetToMonday = 6; break;
+        }
+        Date monday = addDays(date, -offsetToMonday);
+        Date sunday = addDays(monday, 6);
+        return {monday, sunday};
+    }
+
+    std::pair<Date, Date> getWeekRangeByNumber(int weekNum, int year) {
+        if (weekNum < 1 || weekNum > 53) {
+            throw std::invalid_argument("Week number must be between 1 and 53");
+        }
+        Date jan1(1, 1, year);
+        auto [firstMonday, _] = getWeekRangeByDate(jan1);
+        if (jan1.getWeekDay() == WeekDay::Friday ||
+            jan1.getWeekDay() == WeekDay::Saturday ||
+            jan1.getWeekDay() == WeekDay::Sunday) {
+            firstMonday = addDays(firstMonday, 7);
+        }
+        Date targetMonday = addDays(firstMonday, (weekNum - 1) * 7);
+        Date targetSunday = addDays(targetMonday, 6);
+        return {targetMonday, targetSunday};
+    }
+
+    std::pair<Date, Date> getMonthRange(const std::string& str) {
+        Date today = local::date();
+        int month = today.getMonth();
+        int year = today.getYear();
+
+        size_t dotPos = str.find('.');
+        if (dotPos == std::string::npos) {
+            month = std::stoi(str);
+        } else {
+            month = std::stoi(str.substr(0, dotPos));
+            year = expandShortYear(std::stoi(str.substr(dotPos + 1)));
+        }
+        int lastDay = daysInMonth(month, year);
+        return { Date(1, month, year), Date(lastDay, month, year) };
+    }
+
+    std::pair<Date, Date> getYearRange(const std::string& str) {
+        int rawYear = std::stoi(str);
+        int year = expandShortYear(rawYear);
+        return { Date(1, 1, year), Date(31, 12, year) };
+    }
+
 
     bool isStrictlyAfter(const Date& d1, const Time& t1, const Date& d2, const Time& t2) {
         if (d1 != d2) return d1 > d2;

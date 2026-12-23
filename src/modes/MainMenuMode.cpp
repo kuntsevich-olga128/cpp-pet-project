@@ -98,10 +98,10 @@ void MainMenuMode::run() {
             TasksMode(context_).run();
             context_.logger.log("Returned to Main Menu");
         } else if (choice == "2") {
-      //      NotesMode(context_).run();
+            NotesMode(context_).run();
             context_.logger.log("Returned to Main Menu");
         } else if (choice == "3") {
-        //    CalendarMode(context_).run();
+            CalendarMode(context_).run();
             context_.logger.log("Returned to Main Menu");
         } else if (choice == "4") {
             context_.logger.log("Viewed Action History");

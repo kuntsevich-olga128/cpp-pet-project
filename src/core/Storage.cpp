@@ -35,15 +35,13 @@ void Storage::saveTasks(const std::vector<Task>& tasks) const {
              << (t.isCompleted() ? "1" : "0") << "|"
              << escapeStr(t.getDescription()) << "|";
 
-        // Уведомления через запятую
         const auto& notifs = t.getNotifications();
         for (size_t i = 0; i < notifs.size(); ++i) {
             file << notifs[i].first.toString() << " " << notifs[i].second.toString()
                  << (i + 1 < notifs.size() ? "," : "");
         }
         file << "|";
-
-        // Пользовательские теги через запятую
+        
         const auto& tags = t.getCustomTags();
         size_t count = 0;
         for (const auto& tag : tags) {
@@ -91,7 +89,6 @@ std::vector<Task> Storage::loadTasks() const {
             }
             tasks.push_back(t);
         } catch (...) {
-            // Пропускаем битую строку
         }
     }
     return tasks;
@@ -100,10 +97,18 @@ std::vector<Task> Storage::loadTasks() const {
 void Storage::saveNotes(const std::vector<Note>& notes) const {
     std::ofstream file(notesPath_, std::ios::trunc);
     if (!file.is_open()) return;
+
     for (const auto& n : notes) {
         file << escapeStr(n.getName()) << "|"
              << n.getDate().toString() << "|"
-             << escapeStr(n.getDescription()) << "\n";
+             << escapeStr(n.getDescription()) << "|";
+
+        const auto& notifs = n.getNotifications();
+        for (size_t i = 0; i < notifs.size(); ++i) {
+            file << notifs[i].first.toString() << " " << notifs[i].second.toString()
+                 << (i + 1 < notifs.size() ? "," : "");
+        }
+        file << "\n";
     }
 }
 
@@ -111,18 +116,30 @@ std::vector<Note> Storage::loadNotes() const {
     std::vector<Note> notes;
     std::ifstream file(notesPath_);
     if (!file.is_open()) return notes;
+
     std::string line;
     while (std::getline(file, line)) {
         if (line.empty()) continue;
         std::vector<std::string> fields = splitStr(line, '|');
         if (fields.size() < 3) continue;
+
         try {
             Note n(fields[0], chrono::parseDate(fields[1]), fields[2]);
+            if (fields.size() > 3 && !fields[3].empty()) {
+                for (const auto& notifStr : splitStr(fields[3], ',')) {
+                    if (!notifStr.empty()) {
+                        auto [nd, nt] = chrono::parseDateAndTime(notifStr);
+                        n.addNotification(nd, nt);
+                    }
+                }
+            }
             notes.push_back(n);
-        } catch (...) {}
+        } catch (...) {
+        }
     }
     return notes;
 }
+
 
 Storage::Storage(const std::string& tasksPath, const std::string& notesPath, const std::string& lastMenuVisitPath)
     : tasksPath_(tasksPath), notesPath_(notesPath), lastMenuVisitPath_(lastMenuVisitPath) {}

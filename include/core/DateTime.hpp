@@ -64,6 +64,17 @@ namespace chrono {
         int minute_;
     };
 
+    bool isLeapYear(int year);
+    int daysInMonth(int month, int year);
+    Date addDays(const Date& date, int days);
+    int expandShortYear(int y);
+
+    std::pair<Date, Date> getWeekRangeByDate(const Date& date);
+    std::pair<Date, Date> getWeekRangeByNumber(int weekNum, int year);
+    std::pair<Date, Date> getMonthRange(const std::string& str);
+    std::pair<Date, Date> getYearRange(const std::string& str);
+
+
     Time parseTime(const std::string& str);
 
     std::pair<Date, Time> parseDateAndTime(const std::string& str);
