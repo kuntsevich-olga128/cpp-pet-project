@@ -6,10 +6,11 @@
 #include "models/Task.hpp"
 #include "core/ActionLogger.hpp"
 #include "core/Storage.hpp"
+#include "core/MyVector.hpp"
 
 struct AppContext {
-    std::vector<Note> notes;
-    std::vector<Task> tasks;
+    MyVector<Note> notes;
+    MyVector<Task> tasks;
     ActionLogger logger;
     Storage storage;
 };

@@ -20,11 +20,11 @@ public:
                      const std::string& notesPath = "data/notes.txt",
                      const std::string& lastMenuVisitPath = "data/last_menu_visit.txt");
 
-    void saveTasks(const std::vector<Task>& tasks) const;
-    std::vector<Task> loadTasks() const;
+    void saveTasks(const MyVector<Task>& tasks) const;
+    MyVector<Task> loadTasks() const;
 
-    void saveNotes(const std::vector<Note>& notes) const;
-    std::vector<Note> loadNotes() const;
+    void saveNotes(const MyVector<Note>& notes) const;
+    MyVector<Note> loadNotes() const;
 
     void saveLastMenuVisit(const chrono::Date& date, const chrono::Time& time) const;
     std::optional<std::pair<chrono::Date, chrono::Time>> loadLastMenuVisit() const;

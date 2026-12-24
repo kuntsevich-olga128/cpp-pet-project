@@ -12,6 +12,7 @@ private:
     std::set<std::string> customTags_;
 
 public:
+    Task() = default;
     Task(const std::string& name, const chrono::Date& deadlineDate, const chrono::Time& deadlineTime = chrono::Time(23, 59), const std::string& desc = "");
 
     void setUrgent(bool urgent);

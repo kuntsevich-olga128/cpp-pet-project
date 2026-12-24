@@ -74,7 +74,6 @@ namespace chrono {
     std::pair<Date, Date> getMonthRange(const std::string& str);
     std::pair<Date, Date> getYearRange(const std::string& str);
 
-
     Time parseTime(const std::string& str);
 
     std::pair<Date, Time> parseDateAndTime(const std::string& str);

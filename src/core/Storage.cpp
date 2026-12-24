@@ -1,5 +1,6 @@
-#include "core/Storage.hpp"
 #include "core/DateTime.hpp"
+#include "core/MyVector.hpp"
+#include "core/Storage.hpp"
 #include <fstream>
 #include <sstream>
 
@@ -12,8 +13,8 @@ namespace {
         return res;
     }
 
-    std::vector<std::string> splitStr(const std::string& s, char delim) {
-        std::vector<std::string> parts;
+    MyVector<std::string> splitStr(const std::string& s, char delim) {
+        MyVector<std::string> parts;
         std::stringstream ss(s);
         std::string item;
         while (std::getline(ss, item, delim)) {
@@ -23,7 +24,7 @@ namespace {
     }
 }
 
-void Storage::saveTasks(const std::vector<Task>& tasks) const {
+void Storage::saveTasks(const MyVector<Task>& tasks) const {
     std::ofstream file(tasksPath_, std::ios::trunc);
     if (!file.is_open()) return;
 
@@ -41,7 +42,7 @@ void Storage::saveTasks(const std::vector<Task>& tasks) const {
                  << (i + 1 < notifs.size() ? "," : "");
         }
         file << "|";
-        
+
         const auto& tags = t.getCustomTags();
         size_t count = 0;
         for (const auto& tag : tags) {
@@ -51,15 +52,15 @@ void Storage::saveTasks(const std::vector<Task>& tasks) const {
     }
 }
 
-std::vector<Task> Storage::loadTasks() const {
-    std::vector<Task> tasks;
+MyVector<Task> Storage::loadTasks() const {
+    MyVector<Task> tasks;
     std::ifstream file(tasksPath_);
     if (!file.is_open()) return tasks;
 
     std::string line;
     while (std::getline(file, line)) {
         if (line.empty()) continue;
-        std::vector<std::string> fields = splitStr(line, '|');
+        MyVector<std::string> fields = splitStr(line, '|');
         if (fields.size() < 6) continue;
 
         try {
@@ -94,7 +95,7 @@ std::vector<Task> Storage::loadTasks() const {
     return tasks;
 }
 
-void Storage::saveNotes(const std::vector<Note>& notes) const {
+void Storage::saveNotes(const MyVector<Note>& notes) const {
     std::ofstream file(notesPath_, std::ios::trunc);
     if (!file.is_open()) return;
 
@@ -112,15 +113,15 @@ void Storage::saveNotes(const std::vector<Note>& notes) const {
     }
 }
 
-std::vector<Note> Storage::loadNotes() const {
-    std::vector<Note> notes;
+MyVector<Note> Storage::loadNotes() const {
+    MyVector<Note> notes;
     std::ifstream file(notesPath_);
     if (!file.is_open()) return notes;
 
     std::string line;
     while (std::getline(file, line)) {
         if (line.empty()) continue;
-        std::vector<std::string> fields = splitStr(line, '|');
+        MyVector<std::string> fields = splitStr(line, '|');
         if (fields.size() < 3) continue;
 
         try {

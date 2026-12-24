@@ -5,6 +5,7 @@
 
 class Note : public Item {
 public:
+    Note() = default;
     Note(const std::string& name, const chrono::Date& date, const std::string& desc = "");
     void printInfo() const override;
 };

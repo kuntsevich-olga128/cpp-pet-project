@@ -1,4 +1,5 @@
 #include "models/Item.hpp"
+#include "core/MyVector.hpp"
 
 Item::Item(const std::string& name, const chrono::Date& date, const chrono::Time& time, const std::string& desc)
     : name_(name), date_(date), time_(time), description_(desc) {}
@@ -36,7 +37,7 @@ void Item::setDescription(const std::string& desc) {
 }
 
 void Item::addNotification(const chrono::Date& date, const chrono::Time& time) {
-    notifications_.emplace_back(date, time);
+    notifications_.push_back({date, time});
 }
 
 void Item::clearNotifications() {
@@ -49,6 +50,6 @@ void Item::removeNotification(size_t index) {
     }
 }
 
-const std::vector<std::pair<chrono::Date, chrono::Time>>& Item::getNotifications() const {
+const MyVector<std::pair<chrono::Date, chrono::Time>>& Item::getNotifications() const {
     return notifications_;
 }
