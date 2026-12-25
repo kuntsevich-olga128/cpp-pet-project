@@ -46,7 +46,7 @@ namespace chrono {
         }
         return cmp_year;
     }
-
+    
     int dateDifference(const Date& a, const Date& b) {
         int years_a = a.year_ - 1900;
         int months_a = a.month_ - 1;
@@ -61,39 +61,54 @@ namespace chrono {
         int repr_b = years_b * 365 + years_b / 4 - years_b / 100 + years_b / 400;
         repr_b += months_b * 30 + (months_b > 1 ? -2 : 0) + (months_b / 2 + 1);
         repr_b += days_b;
-
+        
         return repr_b - repr_a;
     }
+    
+    bool isLeapYear(int year) {
+        return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+    }
 
+    int daysInMonth(int month, int year) {
+        if (month < 1 || month > 12) throw std::invalid_argument("Invalid month: " + std::to_string(month));
+        static const int days[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+        if (month == 2 && isLeapYear(year)) return 29;
+        return days[month - 1];
+    }
 
+    int expandShortYear(int y) {
+        if (y >= 0 && y <= 26) return 2000 + y;
+        if (y >= 70 && y <= 99) return 1900 + y;
+        if (y >= 1900 && y <= 2100) return y;
+        throw std::invalid_argument("Invalid or unsupported year: " + std::to_string(y));
+    }
+    
     // class Date implementation 
 
-    // NEED TO KEEP INVARIANT!!!
         Date::Date() {
             Date local_date = local::date();
             day_ = local_date.getDay();
             month_ = local_date.getMonth();
             year_ = local_date.getYear();
         }
-        Date::Date(int day) {
-            Date local_date = local::date();
-            day_ = day;
-            month_ = local_date.getMonth();
-            year_ = local_date.getYear();
-        }
-        Date::Date(int day, int month) {
-            Date local_date = local::date();
-            day_ = day;
-            month_ = month;
-            year_ = local_date.getYear();
-        }
+
+        Date::Date(int day) : Date(day, local::date().getMonth(), local::date().getYear()) {}
+
+        Date::Date(int day, int month) : Date(day, month, local::date().getYear()) {}
+
         Date::Date(int day, int month, int year) {
+            if (month < 1 || month > 12) {
+                throw std::out_of_range("Month out of range (1-12): " + std::to_string(month));
+            }
+            int maxDays = daysInMonth(month, year);
+            if (day < 1 || day > maxDays) {
+                throw std::out_of_range("Day out of range for given month: " + std::to_string(day));
+            }
             day_ = day;
             month_ = month;
             year_ = year;
         }
 
-        // need to add default move and copy constructors
         
         [[nodiscard]] int Date::getDay() const {
             return day_;
@@ -170,19 +185,21 @@ namespace chrono {
 
     // class Time implementation
 
-    // NEED TO KEEP INVARIANT!!!
         Time::Time() {
             Time local_time = local::time();
             hour_ = local_time.getHour();
             minute_ = local_time.getMinute();
         }
-        Time::Time(int hour) {
-            hour_ = hour;
-            minute_ = 0;
-        }
+        
         Time::Time(int hour, int minute) {
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+                throw std::out_of_range("Time out of range: " + std::to_string(hour) + ":" + std::to_string(minute));
+            }
             hour_ = hour;
             minute_ = minute;
+        }
+
+        Time::Time(int hour) : Time(hour, 0) {
         }
 
         [[nodiscard]] int Time::getHour() const {
@@ -205,9 +222,6 @@ namespace chrono {
             }
             int h = std::stoi(str.substr(0, colonPos));
             int m = std::stoi(str.substr(colonPos + 1));
-            if (h < 0 || h > 23 || m < 0 || m > 59) {
-                throw std::out_of_range("Time out of range: " + str);
-            }
             return Time(h, m);
         }
 
@@ -240,23 +254,6 @@ namespace chrono {
         return {d, t};
     }
 
-        bool isLeapYear(int year) {
-        return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
-    }
-
-    int daysInMonth(int month, int year) {
-        if (month < 1 || month > 12) throw std::invalid_argument("Invalid month: " + std::to_string(month));
-        static const int days[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
-        if (month == 2 && isLeapYear(year)) return 29;
-        return days[month - 1];
-    }
-
-    int expandShortYear(int y) {
-        if (y >= 0 && y <= 26) return 2000 + y;
-        if (y >= 70 && y <= 99) return 1900 + y;
-        if (y >= 1900 && y <= 2100) return y;
-        throw std::invalid_argument("Invalid or unsupported year: " + std::to_string(y));
-    }
 
     Date addDays(const Date& date, int days) {
         std::tm tm_val = {};
@@ -321,7 +318,6 @@ namespace chrono {
         int year = expandShortYear(rawYear);
         return { Date(1, 1, year), Date(31, 12, year) };
     }
-
 
     bool isStrictlyAfter(const Date& d1, const Time& t1, const Date& d2, const Time& t2) {
         if (d1 != d2) return d1 > d2;

@@ -2,6 +2,7 @@
 #include "core/MyVector.hpp"
 #include "core/Storage.hpp"
 #include <fstream>
+#include <iostream>
 #include <sstream>
 
 namespace {
@@ -89,8 +90,10 @@ MyVector<Task> Storage::loadTasks() const {
                 }
             }
             tasks.push_back(t);
-        } catch (...) {
+        } catch (const std::exception& e) {
+            std::cerr << "[Warning] Skipped corrupted record in storage: " << e.what() << "\n";
         }
+
     }
     return tasks;
 }
@@ -135,7 +138,8 @@ MyVector<Note> Storage::loadNotes() const {
                 }
             }
             notes.push_back(n);
-        } catch (...) {
+        } catch (const std::exception& e) {
+            std::cerr << "[Warning] Skipped corrupted record in storage: " << e.what() << "\n";
         }
     }
     return notes;
@@ -160,7 +164,10 @@ std::optional<std::pair<chrono::Date, chrono::Time>> Storage::loadLastMenuVisit(
     if (std::getline(file, line) && !line.empty()) {
         try {
             return chrono::parseDateAndTime(line);
-        } catch (...) {}
+        } catch (const std::exception& e) {
+            std::cerr << "[Warning] Corrupted last visit timestamp: " << e.what() << "\n";
+        }
+
     }
     return std::nullopt;
 }
